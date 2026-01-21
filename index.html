@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📘 Nursery & PP1 Report Card Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #182848;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4b6cb7;
+        }
+        
+        .panel-title i {
+            color: #4b6cb7;
+        }
+        
+        .template-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .template-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .template-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .template-btn.active {
+            border-color: #4b6cb7;
+            background: #edf2ff;
+            color: #182848;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: #4b6cb7;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #3a5ca9;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(58, 92, 169, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .students-list {
+            margin-top: 25px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .student-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #4b6cb7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .student-info h4 {
+            margin-bottom: 5px;
+            color: #182848;
+        }
+        
+        .student-info p {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .progress-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .progress-option {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .progress-option:hover {
+            background: #f8f9fa;
+        }
+        
+        .progress-option.selected {
+            background: #4b6cb7;
+            color: white;
+            border-color: #4b6cb7;
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .skill-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .skill-card h4 {
+            margin-bottom: 15px;
+            color: #182848;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .skill-card h4 i {
+            color: #4b6cb7;
+        }
+        
+        .progress-row {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        
+        .progress-row:last-child {
+            border-bottom: none;
+        }
+        
+        .row-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .skill-name {
+            font-weight: 600;
+        }
+        
+        .preview-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #dee2e6;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .preview-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #4b6cb7;
+        }
+        
+        .preview-title {
+            color: #182848;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .preview-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .preview-section h3 {
+            color: #4b6cb7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .skill-progress-preview {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dotted #dee2e6;
+        }
+        
+        .preview-observation {
+            font-style: italic;
+            color: #495057;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #4b6cb7;
+        }
+        
+        .bulk-assign {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .bulk-assign h4 {
+            margin-bottom: 15px;
+            color: #182848;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-info {
+            background: #e8f4fd;
+            border-left: 4px solid #4b6cb7;
+            color: #182848;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ced4da;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            background: #4b6cb7;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #dee2e6;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Holistic Report Card Generator</h1>
+            <p class="subtitle">Create personalized report cards for Nursery and PP1 (LKG) students with bulk assignment features</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- Left Panel: Student Management -->
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-users"></i> Student Management</h2>
+                
+                <!-- Template Selection -->
+                <div class="template-selector">
+                    <div class="template-btn active" data-template="nursery">
+                        <i class="fas fa-baby"></i> Nursery Template
+                    </div>
+                    <div class="template-btn" data-template="pp1">
+                        <i class="fas fa-child"></i> PP1 (LKG) Template
+                    </div>
+                </div>
+                
+                <!-- Add Student Form -->
+                <div class="input-group">
+                    <label for="studentName"><i class="fas fa-user"></i> Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter student's full name">
+                </div>
+                
+                <div class="input-group">
+                    <label for="admissionNo"><i class="fas fa-id-card"></i> Admission Number</label>
+                    <input type="text" id="admissionNo" placeholder="Admission number">
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn" id="addStudentBtn">
+                        <i class="fas fa-plus"></i> Add Student
+                    </button>
+                    <button class="btn btn-secondary" id="importStudentsBtn">
+                        <i class="fas fa-file-import"></i> Import CSV
+                    </button>
+                </div>
+                
+                <!-- Bulk Assignment -->
+                <div class="bulk-assign">
+                    <h4><i class="fas fa-clipboard-list"></i> Bulk Assignment Tools</h4>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bulkSkills" checked>
+                            <label for="bulkSkills">Skills/Progress</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bulkQualities">
+                            <label for="bulkQualities">Special Qualities</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bulkGrowth">
+                            <label for="bulkGrowth">Areas for Growth</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-small btn-success" id="bulkAssignBtn">
+                        <i class="fas fa-bolt"></i> Apply to All Students
+                    </button>
+                </div>
+                
+                <!-- Students List -->
+                <h3 class="panel-title" style="margin-top: 30px; font-size: 1.3rem;">
+                    <i class="fas fa-list"></i> Students List
+                </h3>
+                <div class="students-list" id="studentsList">
+                    <div class="empty-state" id="emptyStudentsState">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3>No students added yet</h3>
+                        <p>Add students to begin creating report cards</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Skills & Report Preview -->
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-edit"></i> Skills & Report Details</h2>
+                
+                <!-- Currently Editing -->
+                <div class="alert alert-info" id="currentStudentAlert">
+                    <i class="fas fa-user-edit"></i>
+                    <div>
+                        <strong>Currently editing:</strong>
+                        <span id="currentStudentName">No student selected</span>
+                    </div>
+                </div>
+                
+                <!-- Skills Grid -->
+                <div id="skillsGrid">
+                    <!-- Skills will be dynamically loaded based on template -->
+                </div>
+                
+                <!-- Teacher's Observation -->
+                <div class="input-group">
+                    <label for="teacherObservation"><i class="fas fa-comment-dots"></i> Teacher's Overall Observation</label>
+                    <textarea id="teacherObservation" placeholder="Enter personalized observation for this student..."></textarea>
+                </div>
+                
+                <!-- Personal Message -->
+                <div class="input-group">
+                    <label for="personalMessage"><i class="fas fa-envelope"></i> Teacher's Personal Message (Optional)</label>
+                    <textarea id="personalMessage" placeholder="Enter a personal message for this student..."></textarea>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="btn-group">
+                    <button class="btn" id="saveStudentBtn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button class="btn btn-secondary" id="previewReportBtn">
+                        <i class="fas fa-eye"></i> Preview Report
+                    </button>
+                    <button class="btn btn-success" id="generateAllBtn">
+                        <i class="fas fa-file-pdf"></i> Generate All PDFs
+                    </button>
+                </div>
+                
+                <!-- Report Preview -->
+                <div id="reportPreviewContainer" style="display: none;">
+                    <h3 class="panel-title" style="margin-top: 30px;">
+                        <i class="fas fa-file-alt"></i> Report Preview
+                    </h3>
+                    <div class="preview-container" id="reportPreview">
+                        <!-- Preview will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bulk Assignment Modal -->
+        <div class="modal" id="bulkModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-bolt"></i> Bulk Assignment</h3>
+                    <button class="close-modal" id="closeBulkModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="bulkModalContent">
+                        <!-- Content will be dynamically loaded -->
+                    </div>
+                    <div class="btn-group" style="margin-top: 20px;">
+                        <button class="btn btn-success" id="applyBulkBtn">
+                            <i class="fas fa-check"></i> Apply to All Students
+                        </button>
+                        <button class="btn btn-secondary" id="cancelBulkBtn">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Holistic Report Card Generator | Designed for Nursery & PP1 (LKG) Classes</p>
+            <p style="margin-top: 5px; font-size: 0.8rem;">
+                <i class="fas fa-info-circle"></i> All data is processed locally in your browser - no data is sent to external servers
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTemplate = 'nursery';
+        let students = [];
+        let currentStudentIndex = -1;
+        
+        // Template data
+        const templates = {
+            nursery: {
+                name: "Nursery Holistic Final Report Card",
+                skills: [
+                    {
+                        category: "Cognitive & Early Learning Skills",
+                        icon: "fas fa-brain",
+                        skills: [
+                            "Recognizes letters & sounds",
+                            "Number awareness (1-10)",
+                            "Identifies colours & shapes",
+                            "Matching, sorting & patterns",
+                            "Listening & comprehension"
+                        ]
+                    },
+                    {
+                        category: "Language & Communication",
+                        icon: "fas fa-comments",
+                        skills: [
+                            "Speaks clearly & confidently",
+                            "Vocabulary usage",
+                            "Follows instructions",
+                            "Interest in rhymes & stories"
+                        ]
+                    },
+                    {
+                        category: "Creativity & Expression",
+                        icon: "fas fa-palette",
+                        skills: [
+                            "Drawing & colouring",
+                            "Singing & movement",
+                            "Participation in activities",
+                            "Imaginative play"
+                        ]
+                    },
+                    {
+                        category: "Physical & Motor Development",
+                        icon: "fas fa-running",
+                        skills: [
+                            "Gross motor skills (run, jump)",
+                            "Fine motor skills (holding pencil)",
+                            "Hand-eye coordination",
+                            "Self-care habits"
+                        ]
+                    },
+                    {
+                        category: "Social & Emotional Development",
+                        icon: "fas fa-handshake",
+                        skills: [
+                            "Interaction with peers",
+                            "Sharing & cooperation",
+                            "Emotional expression",
+                            "Confidence & independence"
+                        ]
+                    },
+                    {
+                        category: "Health, Hygiene & Values",
+                        icon: "fas fa-heart",
+                        skills: [
+                            "Personal hygiene habits",
+                            "Table manners",
+                            "Discipline & routine",
+                            "Respect & kindness"
+                        ]
+                    }
+                ],
+                specialQualities: [
+                    "Creative thinker", "Kind friend", "Problem solver", "Eager helper",
+                    "Curious explorer", "Confident communicator", "Team player",
+                    "Persistent learner", "Imaginative player", "Nature lover",
+                    "Music enthusiast", "Storyteller"
+                ],
+                growthAreas: [
+                    "Following multi-step instructions",
+                    "Developing pencil grip",
+                    "Taking turns during group activities",
+                    "Speaking in complete sentences",
+                    "Independent problem-solving",
+                    "Managing transitions between activities"
+                ]
+            },
+            pp1: {
+                name: "PP1 (LKG) Holistic Final Report Card",
+                skills: [
+                    {
+                        category: "Cognitive & Early Academic Skills",
+                        icon: "fas fa-graduation-cap",
+                        skills: [
+                            "Recognizes and writes letters A-Z",
+                            "Recognizes numbers 1-20",
+                            "Identifies and draws basic shapes",
+                            "Understands simple patterns & sequences",
+                            "Listening comprehension & recall"
+                        ]
+                    },
+                    {
+                        category: "Language & Communication Skills",
+                        icon: "fas fa-language",
+                        skills: [
+                            "Speaks in clear, complete sentences",
+                            "Uses varied vocabulary appropriately",
+                            "Follows multi-step instructions",
+                            "Enjoys storytelling and discussions"
+                        ]
+                    },
+                    {
+                        category: "Creativity & Expression",
+                        icon: "fas fa-theater-masks",
+                        skills: [
+                            "Drawing & coloring with detail",
+                            "Participates in music & dance",
+                            "Engages in role-play & drama",
+                            "Shows creativity in craft activities"
+                        ]
+                    },
+                    {
+                        category: "Physical & Motor Development",
+                        icon: "fas fa-dumbbell",
+                        skills: [
+                            "Gross motor skills (balance, coordination)",
+                            "Fine motor skills (writing, cutting)",
+                            "Hand-eye coordination in games",
+                            "Independently manages self-care"
+                        ]
+                    },
+                    {
+                        category: "Social & Emotional Development",
+                        icon: "fas fa-users",
+                        skills: [
+                            "Interacts positively with peers",
+                            "Shares and takes turns willingly",
+                            "Expresses feelings appropriately",
+                            "Shows leadership & confidence"
+                        ]
+                    },
+                    {
+                        category: "Health, Hygiene & Values",
+                        icon: "fas fa-hand-holding-heart",
+                        skills: [
+                            "Maintains good personal hygiene",
+                            "Demonstrates good table manners",
+                            "Follows classroom rules & routines",
+                            "Shows respect & empathy consistently"
+                        ]
+                    }
+                ],
+                specialQualities: [
+                    "Independent learner", "Creative artist", "Thoughtful friend",
+                    "Confident speaker", "Problem solver", "Team collaborator",
+                    "Responsible helper", "Curious scientist", "Imaginative storyteller",
+                    "Enthusiastic participant", "Respectful listener", "Persistent worker"
+                ],
+                growthAreas: [
+                    "Writing letters with proper formation",
+                    "Counting beyond 20",
+                    "Solving simple addition problems",
+                    "Reading sight words",
+                    "Managing frustration during challenging tasks",
+                    "Working independently for extended periods"
+                ]
+            }
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Template selector
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTemplate = this.getAttribute('data-template');
+                    loadTemplateSkills();
+                    // Clear current student when changing template
+                    currentStudentIndex = -1;
+                    updateCurrentStudentAlert();
+                });
+            });
+            
+            // Add student button
+            document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+            
+            // Import CSV button
+            document.getElementById('importStudentsBtn').addEventListener('click', importStudents);
+            
+            // Save student button
+            document.getElementById('saveStudentBtn').addEventListener('click', saveCurrentStudent);
+            
+            // Preview report button
+            document.getElementById('previewReportBtn').addEventListener('click', previewReport);
+            
+            // Generate all PDFs button
+            document.getElementById('generateAllBtn').addEventListener('click', generateAllPDFs);
+            
+            // Bulk assign button
+            document.getElementById('bulkAssignBtn').addEventListener('click', openBulkAssignmentModal);
+            
+            // Bulk modal buttons
+            document.getElementById('closeBulkModal').addEventListener('click', closeBulkModal);
+            document.getElementById('cancelBulkBtn').addEventListener('click', closeBulkModal);
+            document.getElementById('applyBulkBtn').addEventListener('click', applyBulkAssignment);
+            
+            // Load initial template
+            loadTemplateSkills();
+            
+            // Sample data for demonstration
+            loadSampleData();
+        });
+        
+        // Load template skills into the skills grid
+        function loadTemplateSkills() {
+            const skillsGrid = document.getElementById('skillsGrid');
+            const template = templates[currentTemplate];
+            
+            skillsGrid.innerHTML = '';
+            
+            template.skills.forEach(category => {
+                const skillCard = document.createElement('div');
+                skillCard.className = 'skill-card';
+                skillCard.innerHTML = `
+                    <h4><i class="${category.icon}"></i> ${category.category}</h4>
+                `;
+                
+                category.skills.forEach(skill => {
+                    const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                    const progressRow = document.createElement('div');
+                    progressRow.className = 'progress-row';
+                    progressRow.innerHTML = `
+                        <div class="row-header">
+                            <span class="skill-name">${skill}</span>
+                            <span class="progress-value" id="value_${skillId}">Not set</span>
+                        </div>
+                        <div class="progress-options">
+                            <div class="progress-option" data-value="excellent" data-skill="${skillId}">Excellent</div>
+                            <div class="progress-option" data-value="good" data-skill="${skillId}">Good</div>
+                            <div class="progress-option" data-value="developing" data-skill="${skillId}">Developing</div>
+                        </div>
+                    `;
+                    skillCard.appendChild(progressRow);
+                });
+                
+                skillsGrid.appendChild(skillCard);
+            });
+            
+            // Add event listeners to progress options
+            document.querySelectorAll('.progress-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const skillId = this.getAttribute('data-skill');
+                    const value = this.getAttribute('data-value');
+                    
+                    // Update display
+                    document.getElementById(`value_${skillId}`).textContent = this.textContent;
+                    
+                    // Update visual selection
+                    const parent = this.parentElement;
+                    parent.querySelectorAll('.progress-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // Update current student data if one is selected
+                    if (currentStudentIndex >= 0) {
+                        if (!students[currentStudentIndex].skills) {
+                            students[currentStudentIndex].skills = {};
+                        }
+                        students[currentStudentIndex].skills[skillId] = value;
+                    }
+                });
+            });
+        }
+        
+        // Add a new student
+        function addStudent() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const admissionNo = document.getElementById('admissionNo').value.trim();
+            
+            if (!studentName) {
+                alert('Please enter a student name');
+                return;
+            }
+            
+            const student = {
+                id: Date.now(),
+                name: studentName,
+                admissionNo: admissionNo || `STU${students.length + 100}`,
+                template: currentTemplate,
+                skills: {},
+                specialQualities: [],
+                growthAreas: [],
+                teacherObservation: '',
+                personalMessage: '',
+                attendance: '90%',
+                dateOfBirth: '01/01/2019',
+                classSection: currentTemplate === 'nursery' ? 'Nursery A' : 'PP1 A'
+            };
+            
+            students.push(student);
+            renderStudentsList();
+            clearStudentForm();
+            
+            // Select the newly added student
+            selectStudent(students.length - 1);
+        }
+        
+        // Import students from CSV (demo function)
+        function importStudents() {
+            // For demo purposes, add sample students
+            const sampleNames = [
+                "Aarav Sharma", "Vihaan Patel", "Aditya Singh", "Sai Desai",
+                "Arjun Kumar", "Reyansh Gupta", "Mohammed Khan", "Dhruv Joshi",
+                "Rohan Mehra", "Ayaan Malhotra", "Anaya Reddy", "Diya Nair",
+                "Aarohi Iyer", "Ishani Choudhury", "Myra Chatterjee", "Sara Banerjee",
+                "Anika Das", "Avni Kapoor", "Kiara Menon", "Zara Srinivasan"
+            ];
+            
+            const importCount = Math.min(5, sampleNames.length);
+            for (let i = 0; i < importCount; i++) {
+                const name = sampleNames[i];
+                if (!students.some(s => s.name === name)) {
+                    const student = {
+                        id: Date.now() + i,
+                        name: name,
+                        admissionNo: `STU${students.length + 100 + i}`,
+                        template: currentTemplate,
+                        skills: {},
+                        specialQualities: [],
+                        growthAreas: [],
+                        teacherObservation: `${name.split(' ')[0]} is a cheerful and enthusiastic learner who shows good progress.`,
+                        personalMessage: '',
+                        attendance: `${85 + Math.floor(Math.random() * 10)}%`,
+                        dateOfBirth: '01/01/2019',
+                        classSection: currentTemplate === 'nursery' ? 'Nursery A' : 'PP1 A'
+                    };
+                    
+                    // Add some random skill ratings
+                    const skillValues = ['excellent', 'good', 'developing'];
+                    const template = templates[currentTemplate];
+                    template.skills.forEach(category => {
+                        category.skills.forEach(skill => {
+                            const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                            student.skills[skillId] = skillValues[Math.floor(Math.random() * skillValues.length)];
+                        });
+                    });
+                    
+                    // Add some random special qualities
+                    const qualities = [...template.specialQualities];
+                    for (let j = 0; j < 3; j++) {
+                        if (qualities.length > 0) {
+                            const randomIndex = Math.floor(Math.random() * qualities.length);
+                            student.specialQualities.push(qualities[randomIndex]);
+                            qualities.splice(randomIndex, 1);
+                        }
+                    }
+                    
+                    // Add some random growth areas
+                    const growth = [...template.growthAreas];
+                    for (let j = 0; j < 2; j++) {
+                        if (growth.length > 0) {
+                            const randomIndex = Math.floor(Math.random() * growth.length);
+                            student.growthAreas.push(growth[randomIndex]);
+                            growth.splice(randomIndex, 1);
+                        }
+                    }
+                    
+                    students.push(student);
+                }
+            }
+            
+            renderStudentsList();
+            alert(`Imported ${importCount} sample students`);
+        }
+        
+        // Render the students list
+        function renderStudentsList() {
+            const studentsList = document.getElementById('studentsList');
+            const emptyState = document.getElementById('emptyStudentsState');
+            
+            if (students.length === 0) {
+                emptyState.style.display = 'block';
+                studentsList.innerHTML = '';
+                studentsList.appendChild(emptyState);
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            studentsList.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item';
+                studentItem.innerHTML = `
+                    <div class="student-info">
+                        <h4>${student.name}</h4>
+                        <p>Admission: ${student.admissionNo} | ${student.template === 'nursery' ? 'Nursery' : 'PP1'}</p>
+                    </div>
+                    <div class="student-actions">
+                        <button class="btn btn-small" onclick="selectStudent(${index})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-small btn-danger" onclick="deleteStudent(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Highlight current student
+                if (index === currentStudentIndex) {
+                    studentItem.style.borderLeftColor = '#28a745';
+                    studentItem.style.background = '#f0f9ff';
+                }
+                
+                studentsList.appendChild(studentItem);
+            });
+        }
+        
+        // Select a student for editing
+        function selectStudent(index) {
+            currentStudentIndex = index;
+            const student = students[index];
+            
+            // Update form fields
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('admissionNo').value = student.admissionNo;
+            document.getElementById('teacherObservation').value = student.teacherObservation || '';
+            document.getElementById('personalMessage').value = student.personalMessage || '';
+            
+            // Update template if needed
+            if (student.template !== currentTemplate) {
+                currentTemplate = student.template;
+                document.querySelectorAll('.template-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-template') === currentTemplate) {
+                        btn.classList.add('active');
+                    }
+                });
+                loadTemplateSkills();
+            }
+            
+            // Update skills display
+            const template = templates[currentTemplate];
+            template.skills.forEach(category => {
+                category.skills.forEach(skill => {
+                    const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                    const value = student.skills ? student.skills[skillId] : null;
+                    
+                    if (value) {
+                        // Update progress value display
+                        const valueDisplay = document.getElementById(`value_${skillId}`);
+                        if (valueDisplay) {
+                            valueDisplay.textContent = value.charAt(0).toUpperCase() + value.slice(1);
+                        }
+                        
+                        // Update progress option selection
+                        const parent = document.querySelector(`[data-skill="${skillId}"]`).parentElement;
+                        parent.querySelectorAll('.progress-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                            if (opt.getAttribute('data-value') === value) {
+                                opt.classList.add('selected');
+                            }
+                        });
+                    }
+                });
+            });
+            
+            updateCurrentStudentAlert();
+            renderStudentsList();
+        }
+        
+        // Save current student data
+        function saveCurrentStudent() {
+            if (currentStudentIndex < 0) {
+                alert('Please select a student first');
+                return;
+            }
+            
+            const student = students[currentStudentIndex];
+            
+            // Update student data from form fields
+            student.name = document.getElementById('studentName').value.trim();
+            student.admissionNo = document.getElementById('admissionNo').value.trim();
+            student.teacherObservation = document.getElementById('teacherObservation').value.trim();
+            student.personalMessage = document.getElementById('personalMessage').value.trim();
+            
+            renderStudentsList();
+            
+            // Show success message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <div><strong>Changes saved for ${student.name}</strong></div>
+            `;
+            
+            const skillsGrid = document.getElementById('skillsGrid');
+            skillsGrid.parentNode.insertBefore(alertDiv, skillsGrid);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+        
+        // Delete a student
+        function deleteStudent(index) {
+            if (confirm(`Are you sure you want to delete ${students[index].name}?`)) {
+                students.splice(index, 1);
+                
+                if (currentStudentIndex === index) {
+                    currentStudentIndex = -1;
+                    clearStudentForm();
+                    updateCurrentStudentAlert();
+                } else if (currentStudentIndex > index) {
+                    currentStudentIndex--;
+                }
+                
+                renderStudentsList();
+            }
+        }
+        
+        // Clear the student form
+        function clearStudentForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('admissionNo').value = '';
+            document.getElementById('teacherObservation').value = '';
+            document.getElementById('personalMessage').value = '';
+        }
+        
+        // Update the current student alert
+        function updateCurrentStudentAlert() {
+            const alert = document.getElementById('currentStudentAlert');
+            const studentName = document.getElementById('currentStudentName');
+            
+            if (currentStudentIndex >= 0 && students[currentStudentIndex]) {
+                studentName.textContent = students[currentStudentIndex].name;
+                alert.style.display = 'flex';
+            } else {
+                studentName.textContent = 'No student selected';
+                alert.style.display = 'flex';
+            }
+        }
+        
+        // Open bulk assignment modal
+        function openBulkAssignmentModal() {
+            if (students.length === 0) {
+                alert('Please add students first before using bulk assignment');
+                return;
+            }
+            
+            const modal = document.getElementById('bulkModal');
+            const modalContent = document.getElementById('bulkModalContent');
+            const template = templates[currentTemplate];
+            
+            modalContent.innerHTML = `
+                <p>Apply the same settings to all ${students.length} students:</p>
+                
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Skills Progress (select one rating to apply to all skills)</label>
+                    <div class="progress-options">
+                        <div class="progress-option" id="bulkExcellent">Excellent</div>
+                        <div class="progress-option" id="bulkGood">Good</div>
+                        <div class="progress-option" id="bulkDeveloping">Developing</div>
+                    </div>
+                </div>
+                
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Special Qualities (select up to 3)</label>
+                    <div class="checkbox-group">
+                        ${template.specialQualities.map((quality, index) => `
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="bulkQuality${index}" value="${quality}">
+                                <label for="bulkQuality${index}">${quality}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Areas for Growth (select up to 2)</label>
+                    <div class="checkbox-group">
+                        ${template.growthAreas.map((area, index) => `
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="bulkGrowth${index}" value="${area}">
+                                <label for="bulkGrowth${index}">${area}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to bulk skill options
+            document.getElementById('bulkExcellent').addEventListener('click', function() {
+                document.querySelectorAll('#bulkModal .progress-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+            
+            document.getElementById('bulkGood').addEventListener('click', function() {
+                document.querySelectorAll('#bulkModal .progress-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+            
+            document.getElementById('bulkDeveloping').addEventListener('click', function() {
+                document.querySelectorAll('#bulkModal .progress-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+            
+            modal.style.display = 'flex';
+        }
+        
+        // Close bulk assignment modal
+        function closeBulkModal() {
+            document.getElementById('bulkModal').style.display = 'none';
+        }
+        
+        // Apply bulk assignment to all students
+        function applyBulkAssignment() {
+            const template = templates[currentTemplate];
+            
+            // Get selected skill rating
+            const selectedRatingElement = document.querySelector('#bulkModal .progress-option.selected');
+            const selectedRating = selectedRatingElement ? selectedRatingElement.id.replace('bulk', '').toLowerCase() : null;
+            
+            // Get selected special qualities
+            const selectedQualities = [];
+            template.specialQualities.forEach((quality, index) => {
+                const checkbox = document.getElementById(`bulkQuality${index}`);
+                if (checkbox && checkbox.checked) {
+                    selectedQualities.push(quality);
+                }
+            });
+            
+            // Get selected growth areas
+            const selectedGrowthAreas = [];
+            template.growthAreas.forEach((area, index) => {
+                const checkbox = document.getElementById(`bulkGrowth${index}`);
+                if (checkbox && checkbox.checked) {
+                    selectedGrowthAreas.push(area);
+                }
+            });
+            
+            // Apply to all students
+            students.forEach(student => {
+                // Only apply to students with the current template
+                if (student.template === currentTemplate) {
+                    // Apply skill ratings if selected
+                    if (selectedRating) {
+                        student.skills = {};
+                        template.skills.forEach(category => {
+                            category.skills.forEach(skill => {
+                                const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                                student.skills[skillId] = selectedRating;
+                            });
+                        });
+                    }
+                    
+                    // Apply special qualities if selected
+                    if (selectedQualities.length > 0) {
+                        student.specialQualities = [...selectedQualities];
+                    }
+                    
+                    // Apply growth areas if selected
+                    if (selectedGrowthAreas.length > 0) {
+                        student.growthAreas = [...selectedGrowthAreas];
+                    }
+                }
+            });
+            
+            // Update current student display if applicable
+            if (currentStudentIndex >= 0 && students[currentStudentIndex].template === currentTemplate) {
+                selectStudent(currentStudentIndex);
+            }
+            
+            closeBulkModal();
+            alert(`Applied bulk settings to ${students.length} students`);
+        }
+        
+        // Preview the report for current student
+        function previewReport() {
+            if (currentStudentIndex < 0) {
+                alert('Please select a student first');
+                return;
+            }
+            
+            const student = students[currentStudentIndex];
+            const template = templates[currentTemplate];
+            const previewContainer = document.getElementById('reportPreviewContainer');
+            const preview = document.getElementById('reportPreview');
+            
+            // Generate preview HTML
+            preview.innerHTML = `
+                <div class="preview-header">
+                    <h1 class="preview-title">${template.name}</h1>
+                    <p><strong>Student Name:</strong> ${student.name}</p>
+                    <p><strong>Class/Section:</strong> ${student.classSection}</p>
+                    <p><strong>Admission No.:</strong> ${student.admissionNo}</p>
+                </div>
+            `;
+            
+            // Add skills sections
+            template.skills.forEach(category => {
+                const section = document.createElement('div');
+                section.className = 'preview-section';
+                section.innerHTML = `<h3><i class="${category.icon}"></i> ${category.category}</h3>`;
+                
+                category.skills.forEach(skill => {
+                    const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                    const value = student.skills ? student.skills[skillId] : null;
+                    const displayValue = value ? value.charAt(0).toUpperCase() + value.slice(1) : 'Not assessed';
+                    
+                    const skillRow = document.createElement('div');
+                    skillRow.className = 'skill-progress-preview';
+                    skillRow.innerHTML = `
+                        <span>${skill}</span>
+                        <span><strong>${displayValue}</strong></span>
+                    `;
+                    section.appendChild(skillRow);
+                });
+                
+                preview.appendChild(section);
+            });
+            
+            // Add teacher's observation
+            if (student.teacherObservation) {
+                const observationSection = document.createElement('div');
+                observationSection.className = 'preview-section';
+                observationSection.innerHTML = `
+                    <h3><i class="fas fa-star"></i> Teacher's Overall Observation</h3>
+                    <p class="preview-observation">${student.teacherObservation}</p>
+                `;
+                preview.appendChild(observationSection);
+            }
+            
+            // Add personal message if available
+            if (student.personalMessage) {
+                const messageSection = document.createElement('div');
+                messageSection.className = 'preview-section';
+                messageSection.innerHTML = `
+                    <h3><i class="fas fa-envelope"></i> Teacher's Personal Message</h3>
+                    <p class="preview-observation">${student.personalMessage}</p>
+                `;
+                preview.appendChild(messageSection);
+            }
+            
+            // Add special qualities if available
+            if (student.specialQualities && student.specialQualities.length > 0) {
+                const qualitiesSection = document.createElement('div');
+                qualitiesSection.className = 'preview-section';
+                qualitiesSection.innerHTML = `
+                    <h3><i class="fas fa-gem"></i> Special Qualities</h3>
+                    <p>${student.specialQualities.join(', ')}</p>
+                `;
+                preview.appendChild(qualitiesSection);
+            }
+            
+            // Add areas for growth if available
+            if (student.growthAreas && student.growthAreas.length > 0) {
+                const growthSection = document.createElement('div');
+                growthSection.className = 'preview-section';
+                growthSection.innerHTML = `
+                    <h3><i class="fas fa-seedling"></i> Areas for Continued Growth</h3>
+                    <ul>
+                        ${student.growthAreas.map(area => `<li>${area}</li>`).join('')}
+                    </ul>
+                `;
+                preview.appendChild(growthSection);
+            }
+            
+            // Add footer
+            const footerSection = document.createElement('div');
+            footerSection.className = 'preview-section';
+            footerSection.innerHTML = `
+                <h3><i class="fas fa-clipboard-check"></i> Report Details</h3>
+                <p><strong>Attendance:</strong> ${student.attendance}</p>
+                <p><strong>Promoted to:</strong> ${currentTemplate === 'nursery' ? 'LKG' : 'UKG'}</p>
+                <br>
+                <p><strong>Class Teacher's Signature:</strong> ___________________</p>
+                <p><strong>Principal's Signature:</strong> ___________________</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+            `;
+            preview.appendChild(footerSection);
+            
+            previewContainer.style.display = 'block';
+            previewContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Generate PDF for all students
+        function generateAllPDFs() {
+            if (students.length === 0) {
+                alert('No students to generate reports for');
+                return;
+            }
+            
+            // For demo purposes, we'll simulate PDF generation
+            // In a real implementation, you would use jsPDF to generate actual PDFs
+            
+            let completed = 0;
+            const total = students.length;
+            
+            // Show progress
+            const progressAlert = document.createElement('div');
+            progressAlert.className = 'alert alert-info';
+            progressAlert.innerHTML = `
+                <i class="fas fa-spinner fa-spin"></i>
+                <div>Generating PDFs: <span id="pdfProgress">0/${total}</span></div>
+            `;
+            
+            const skillsGrid = document.getElementById('skillsGrid');
+            skillsGrid.parentNode.insertBefore(progressAlert, skillsGrid);
+            
+            // Simulate PDF generation (in a real app, this would actually generate PDFs)
+            const interval = setInterval(() => {
+                completed++;
+                document.getElementById('pdfProgress').textContent = `${completed}/${total}`;
+                
+                if (completed >= total) {
+                    clearInterval(interval);
+                    progressAlert.innerHTML = `
+                        <i class="fas fa-check-circle"></i>
+                        <div><strong>PDF generation complete!</strong> ${total} report cards generated.</div>
+                    `;
+                    progressAlert.className = 'alert alert-success';
+                    
+                    // Create download link for demo
+                    setTimeout(() => {
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = '#';
+                        downloadLink.className = 'btn btn-success';
+                        downloadLink.innerHTML = '<i class="fas fa-download"></i> Download All PDFs (ZIP)';
+                        downloadLink.style.marginTop = '10px';
+                        downloadLink.onclick = function() {
+                            alert('In a real implementation, this would download a ZIP file with all PDFs. For this demo, PDFs are simulated.');
+                            return false;
+                        };
+                        
+                        progressAlert.appendChild(downloadLink);
+                    }, 1000);
+                }
+            }, 300);
+        }
+        
+        // Load sample data for demonstration
+        function loadSampleData() {
+            // Add a couple of sample students for demo
+            setTimeout(() => {
+                const sampleStudent1 = {
+                    id: Date.now(),
+                    name: "Aarav Sharma",
+                    admissionNo: "STU1001",
+                    template: 'nursery',
+                    skills: {},
+                    specialQualities: ["Creative thinker", "Kind friend", "Curious explorer"],
+                    growthAreas: ["Following multi-step instructions", "Developing pencil grip"],
+                    teacherObservation: "Aarav is a cheerful and enthusiastic learner. He has shown steady progress in classroom activities and interacts well with peers.",
+                    personalMessage: "Dear Aarav, it has been a joy to watch you grow this year. Your curiosity and kindness make our classroom a better place!",
+                    attendance: '92%',
+                    dateOfBirth: '15/05/2019',
+                    classSection: 'Nursery A'
+                };
+                
+                const sampleStudent2 = {
+                    id: Date.now() + 1,
+                    name: "Anaya Reddy",
+                    admissionNo: "STU1002",
+                    template: 'pp1',
+                    skills: {},
+                    specialQualities: ["Independent learner", "Creative artist", "Team collaborator"],
+                    growthAreas: ["Writing letters with proper formation", "Solving simple addition problems"],
+                    teacherObservation: "Anaya is a curious and active learner who enjoys participating in class activities. She shows good progress in early literacy and numeracy.",
+                    personalMessage: "Dear Anaya, your creativity and positive attitude are inspiring. Keep up the wonderful work!",
+                    attendance: '95%',
+                    dateOfBirth: '22/08/2018',
+                    classSection: 'PP1 B'
+                };
+                
+                // Add some skill ratings for sample students
+                const nurseryTemplate = templates.nursery;
+                nurseryTemplate.skills.forEach(category => {
+                    category.skills.forEach(skill => {
+                        const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                        const values = ['excellent', 'good', 'developing'];
+                        sampleStudent1.skills[skillId] = values[Math.floor(Math.random() * values.length)];
+                    });
+                });
+                
+                const pp1Template = templates.pp1;
+                pp1Template.skills.forEach(category => {
+                    category.skills.forEach(skill => {
+                        const skillId = skill.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+                        const values = ['excellent', 'good', 'developing'];
+                        sampleStudent2.skills[skillId] = values[Math.floor(Math.random() * values.length)];
+                    });
+                });
+                
+                students.push(sampleStudent1, sampleStudent2);
+                renderStudentsList();
+                
+                // Select the first student
+                selectStudent(0);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
